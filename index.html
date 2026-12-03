@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System — Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Student Management System</h1>
+            <p class="subtitle">Academic Records &amp; Enrollment Dashboard</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="loadDemoBtn" class="btn btn-ghost">Load Sample Data</button>
+          <button type="button" id="focusFormBtn" class="btn btn-primary">+ Add Student</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- KPI Summary Cards -->
+      <section class="stats-grid" aria-label="Student statistics">
+        <article class="stat-card stat-card--primary">
+          <div class="stat-header">
+            <span class="stat-label">Total Students</span>
+            <span class="stat-badge">Live</span>
+          </div>
+          <p class="stat-value" id="totalStudentsCount">0</p>
+          <p class="stat-meta">Stored in browser localStorage</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Active Enrollment</span>
+          </div>
+          <p class="stat-value" id="activeStudentsCount">0</p>
+          <p class="stat-meta">Currently enrolled students</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Departments</span>
+          </div>
+          <p class="stat-value" id="departmentCount">0</p>
+          <p class="stat-meta">Unique academic programs</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Average GPA</span>
+          </div>
+          <p class="stat-value" id="averageGpaValue">0.00</p>
+          <p class="stat-meta">Across all recorded students</p>
+        </article>
+      </section>
+
+      <!-- Main Dashboard Workspace -->
+      <section class="dashboard-grid">
+        <!-- Student Form Panel -->
+        <aside class="panel form-panel" aria-labelledby="formHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="formHeading">Add New Student</h2>
+              <p class="panel-subtitle" id="formSubtitle">Enter student details to create a new record.</p>
+            </div>
+            <span class="mode-pill" id="formModePill">Create Mode</span>
+          </div>
+
+          <form id="studentForm" novalidate>
+            <input type="hidden" id="editingRecordId" value="" />
+
+            <div class="form-group">
+              <label for="studentId">Student ID <span class="required">*</span></label>
+              <input
+                type="text"
+                id="studentId"
+                name="studentId"
+                placeholder="e.g., STU-1001"
+                autocomplete="off"
+                required
+              />
+              <small class="field-error" id="studentIdError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="studentName">Full Name <span class="required">*</span></label>
+              <input
+                type="text"
+                id="studentName"
+                name="studentName"
+                placeholder="e.g., Aarav Sharma"
+                autocomplete="off"
+                required
+              />
+              <small class="field-error" id="studentNameError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="studentEmail">Email Address <span class="required">*</span></label>
+              <input
+                type="email"
+                id="studentEmail"
+                name="studentEmail"
+                placeholder="e.g., aarav.sharma@university.edu"
+                autocomplete="off"
+                required
+              />
+              <small class="field-error" id="studentEmailError"></small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentDepartment">Department <span class="required">*</span></label>
+                <select id="studentDepartment" name="studentDepartment" required>
+                  <option value="">Select department</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Information Technology">Information Technology</option>
+                  <option value="Data Science">Data Science</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Business Administration">Business Administration</option>
+                </select>
+                <small class="field-error" id="studentDepartmentError"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="studentYear">Year / Semester <span class="required">*</span></label>
+                <select id="studentYear" name="studentYear" required>
+                  <option value="">Select year</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                </select>
+                <small class="field-error" id="studentYearError"></small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentGpa">GPA (0.0 - 4.0) <span class="required">*</span></label>
+                <input
+                  type="number"
+                  id="studentGpa"
+                  name="studentGpa"
+                  placeholder="e.g., 3.75"
+                  min="0"
+                  max="4"
+                  step="0.01"
+                  required
+                />
+                <small class="field-error" id="studentGpaError"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="studentStatus">Status <span class="required">*</span></label>
+                <select id="studentStatus" name="studentStatus" required>
+                  <option value="Active">Active</option>
+                  <option value="On Leave">On Leave</option>
+                  <option value="Graduated">Graduated</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn btn-primary btn-block">
+                Save Student
+              </button>
+              <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-block hidden">
+                Cancel Edit
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Student Records Table Panel -->
+        <section class="panel table-panel" aria-labelledby="recordsHeading">
+          <div class="panel-header panel-header--wrap">
+            <div>
+              <h2 id="recordsHeading">Student Directory</h2>
+              <p class="panel-subtitle" id="recordsSubtitle">Manage enrolled student records</p>
+            </div>
+            <div class="table-controls">
+              <span class="record-counter" id="recordCounterText">0 records</span>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="student-table" aria-describedby="recordsHeading">
+              <thead>
+                <tr>
+                  <th scope="col">Student ID</th>
+                  <th scope="col">Student</th>
+                  <th scope="col">Department</th>
+                  <th scope="col">Year</th>
+                  <th scope="col">GPA</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody"></tbody>
+            </table>
+
+            <div id="emptyState" class="empty-state hidden">
+              <div class="empty-icon" aria-hidden="true">📋</div>
+              <h3 id="emptyStateTitle">No student records yet</h3>
+              <p id="emptyStateText">Add a student using the form or load sample data to get started.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-card--sm">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Delete Student Record</h3>
+        <button type="button" class="icon-close" id="closeDeleteModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalMessage">Are you sure you want to delete this student record? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
