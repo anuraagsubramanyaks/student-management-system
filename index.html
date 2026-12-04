@@ -191,9 +191,30 @@
           <div class="panel-header panel-header--wrap">
             <div>
               <h2 id="recordsHeading">Student Directory</h2>
-              <p class="panel-subtitle" id="recordsSubtitle">Manage enrolled student records</p>
+              <p class="panel-subtitle" id="recordsSubtitle">Search, view, edit, or delete enrolled student records</p>
             </div>
             <div class="table-controls">
+              <div class="search-box">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="search"
+                  id="studentSearchInput"
+                  class="search-input"
+                  placeholder="Search by name or Student ID..."
+                  aria-label="Search students by name or student ID"
+                  autocomplete="off"
+                />
+                <button
+                  type="button"
+                  id="clearSearchBtn"
+                  class="search-clear hidden"
+                  aria-label="Clear search"
+                  title="Clear search"
+                >&times;</button>
+              </div>
               <span class="record-counter" id="recordCounterText">0 records</span>
             </div>
           </div>
@@ -215,14 +236,32 @@
             </table>
 
             <div id="emptyState" class="empty-state hidden">
-              <div class="empty-icon" aria-hidden="true">📋</div>
+              <div class="empty-icon" id="emptyStateIcon" aria-hidden="true">📋</div>
               <h3 id="emptyStateTitle">No student records yet</h3>
               <p id="emptyStateText">Add a student using the form or load sample data to get started.</p>
+              <button type="button" id="emptyClearSearchBtn" class="btn btn-secondary btn-sm empty-action hidden">
+                Clear Search
+              </button>
             </div>
           </div>
         </section>
       </section>
     </main>
+  </div>
+
+  <!-- Student Details Modal -->
+  <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detailsModalTitle">Student Details</h3>
+        <button type="button" class="icon-close" id="closeDetailsModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="detailsModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" id="closeDetailsFooterBtn" class="btn btn-secondary">Close</button>
+        <button type="button" id="detailsEditBtn" class="btn btn-primary">Edit Record</button>
+      </div>
+    </div>
   </div>
 
   <!-- Delete Confirmation Modal -->

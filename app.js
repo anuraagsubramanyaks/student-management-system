@@ -51,7 +51,9 @@ const SAMPLE_STUDENTS = [
 ];
 
 let students = [];
+let searchQuery = "";
 let pendingDeleteId = null;
+let viewingRecordId = null;
 let toastTimer = null;
 
 // DOM Elements
@@ -81,6 +83,19 @@ const recordCounterText = document.getElementById("recordCounterText");
 
 const studentTableBody = document.getElementById("studentTableBody");
 const emptyState = document.getElementById("emptyState");
+const emptyStateIcon = document.getElementById("emptyStateIcon");
+const emptyStateTitle = document.getElementById("emptyStateTitle");
+const emptyStateText = document.getElementById("emptyStateText");
+const emptyClearSearchBtn = document.getElementById("emptyClearSearchBtn");
+
+const studentSearchInput = document.getElementById("studentSearchInput");
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+const detailsModal = document.getElementById("detailsModal");
+const detailsModalBody = document.getElementById("detailsModalBody");
+const closeDetailsModalBtn = document.getElementById("closeDetailsModal");
+const closeDetailsFooterBtn = document.getElementById("closeDetailsFooterBtn");
+const detailsEditBtn = document.getElementById("detailsEditBtn");
 
 const deleteModal = document.getElementById("deleteModal");
 const deleteModalMessage = document.getElementById("deleteModalMessage");
@@ -293,18 +308,53 @@ function updateStats() {
   averageGpaValue.textContent = avgGpa.toFixed(2);
 }
 
+function getFilteredStudents() {
+  const query = searchQuery.trim().toLowerCase();
+  if (!query) return students;
+
+  return students.filter((student) => {
+    const matchesName = student.name.toLowerCase().includes(query);
+    const matchesId = student.studentId.toLowerCase().includes(query);
+    return matchesName || matchesId;
+  });
+}
+
 function renderStudents() {
   updateStats();
-  recordCounterText.textContent = `${students.length} ${students.length === 1 ? "record" : "records"}`;
 
-  if (students.length === 0) {
+  const trimmedQuery = searchQuery.trim();
+  const filtered = getFilteredStudents();
+
+  clearSearchBtn.classList.toggle("hidden", trimmedQuery.length === 0);
+
+  if (trimmedQuery) {
+    recordCounterText.textContent = `Showing ${filtered.length} of ${students.length} ${students.length === 1 ? "record" : "records"}`;
+  } else {
+    recordCounterText.textContent = `${students.length} ${students.length === 1 ? "record" : "records"}`;
+  }
+
+  if (filtered.length === 0) {
     studentTableBody.innerHTML = "";
     emptyState.classList.remove("hidden");
+
+    if (students.length > 0 && trimmedQuery) {
+      emptyStateIcon.textContent = "🔍";
+      emptyStateTitle.textContent = "No students found";
+      emptyStateText.textContent = `No student records matched "${trimmedQuery}". Try searching by a different name or Student ID.`;
+      emptyClearSearchBtn.classList.remove("hidden");
+    } else {
+      emptyStateIcon.textContent = "📋";
+      emptyStateTitle.textContent = "No student records yet";
+      emptyStateText.textContent = "Add a student using the form or load sample data to get started.";
+      emptyClearSearchBtn.classList.add("hidden");
+    }
     return;
   }
 
   emptyState.classList.add("hidden");
-  studentTableBody.innerHTML = students
+  emptyClearSearchBtn.classList.add("hidden");
+
+  studentTableBody.innerHTML = filtered
     .map((student) => {
       const initials = escapeHtml(getInitials(student.name));
       const statusClass = getStatusClass(student.status);
@@ -327,6 +377,9 @@ function renderStudents() {
           <td><span class="status-badge ${statusClass}">${escapeHtml(student.status)}</span></td>
           <td class="text-right">
             <div class="action-group">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="view" data-id="${escapeHtml(student.id)}">
+                View
+              </button>
               <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(student.id)}">
                 Edit
               </button>
@@ -339,6 +392,68 @@ function renderStudents() {
       `;
     })
     .join("");
+}
+
+function openDetailsModal(recordId) {
+  const student = students.find((s) => s.id === recordId);
+  if (!student) return;
+
+  viewingRecordId = recordId;
+  const formattedUpdated = student.updatedAt
+    ? new Date(student.updatedAt).toLocaleString()
+    : "—";
+
+  detailsModalBody.innerHTML = `
+    <div class="details-hero">
+      <div class="details-avatar" aria-hidden="true">${escapeHtml(getInitials(student.name))}</div>
+      <div>
+        <h4 class="details-name">${escapeHtml(student.name)}</h4>
+        <p class="details-email">${escapeHtml(student.email)}</p>
+      </div>
+    </div>
+    <div class="details-grid">
+      <div class="detail-item">
+        <span class="detail-label">Student ID</span>
+        <span class="detail-value">${escapeHtml(student.studentId)}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Department</span>
+        <span class="detail-value">${escapeHtml(student.department)}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Academic Year</span>
+        <span class="detail-value">${escapeHtml(student.year)}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">GPA</span>
+        <span class="detail-value">${Number(student.gpa).toFixed(2)} / 4.00</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Status</span>
+        <span class="detail-value">
+          <span class="status-badge ${getStatusClass(student.status)}">${escapeHtml(student.status)}</span>
+        </span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Last Updated</span>
+        <span class="detail-value">${escapeHtml(formattedUpdated)}</span>
+      </div>
+    </div>
+  `;
+
+  detailsModal.classList.remove("hidden");
+}
+
+function closeDetailsModal() {
+  viewingRecordId = null;
+  detailsModal.classList.add("hidden");
+}
+
+function clearSearch() {
+  searchQuery = "";
+  studentSearchInput.value = "";
+  renderStudents();
+  studentSearchInput.focus();
 }
 
 function openDeleteModal(recordId) {
@@ -430,6 +545,14 @@ loadDemoBtn.addEventListener("click", () => {
   showToast(`Loaded ${additions.length} sample student records.`, "success");
 });
 
+studentSearchInput.addEventListener("input", (event) => {
+  searchQuery = event.target.value;
+  renderStudents();
+});
+
+clearSearchBtn.addEventListener("click", clearSearch);
+emptyClearSearchBtn.addEventListener("click", clearSearch);
+
 studentTableBody.addEventListener("click", (event) => {
   const btn = event.target.closest("button[data-action]");
   if (!btn) return;
@@ -437,10 +560,28 @@ studentTableBody.addEventListener("click", (event) => {
   const action = btn.dataset.action;
   const recordId = btn.dataset.id;
 
-  if (action === "edit") {
+  if (action === "view") {
+    openDetailsModal(recordId);
+  } else if (action === "edit") {
     startEditStudent(recordId);
   } else if (action === "delete") {
     openDeleteModal(recordId);
+  }
+});
+
+closeDetailsModalBtn.addEventListener("click", closeDetailsModal);
+closeDetailsFooterBtn.addEventListener("click", closeDetailsModal);
+
+detailsEditBtn.addEventListener("click", () => {
+  if (!viewingRecordId) return;
+  const targetId = viewingRecordId;
+  closeDetailsModal();
+  startEditStudent(targetId);
+});
+
+detailsModal.addEventListener("click", (event) => {
+  if (event.target === detailsModal) {
+    closeDetailsModal();
   }
 });
 
@@ -461,8 +602,13 @@ deleteModal.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !deleteModal.classList.contains("hidden")) {
-    closeDeleteModal();
+  if (event.key === "Escape") {
+    if (!detailsModal.classList.contains("hidden")) {
+      closeDetailsModal();
+    }
+    if (!deleteModal.classList.contains("hidden")) {
+      closeDeleteModal();
+    }
   }
 });
 
