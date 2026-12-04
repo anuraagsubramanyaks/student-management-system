@@ -8,6 +8,8 @@ A clean, responsive Student Management System dashboard built with HTML, CSS, an
 - **Display Student Records**: Clean, responsive dashboard table showing student avatars, IDs, departments, academic years, GPAs, and status badges.
 - **Edit Student Records**: Update existing student details seamlessly using the inline form edit mode.
 - **Delete Student Records**: Remove records safely with a confirmation modal.
+- **Instant Student Search**: Filter students in real time by full name or Student ID, with live match counts and a clear empty-search message.
+- **Student Details View**: Inspect a student's complete profile in a dedicated details modal with a quick edit shortcut.
 - **Live Statistics Dashboard**: Real-time summary cards displaying total student count, active enrollment count, unique departments, and average GPA.
 - **Persistent Storage**: Automatically saves and loads student records using `localStorage`.
 
